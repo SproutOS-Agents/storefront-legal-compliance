@@ -1,0 +1,23 @@
+# No published host port. sprout-local-router routes storefront-legal-compliance.localhost to this
+# container, so every project can run at once without picking a port.
+#   https://github.com/SproutOS-Agents/sprout-local-router
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_HOST_URL: http://storefront-legal-compliance.localhost
+    # .env is gitignored and holds the real keys; never baked into the image.
+    env_file: .env
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.storefront-legal-compliance.rule=Host(`storefront-legal-compliance.localhost`)"
+      - "traefik.http.routers.storefront-legal-compliance.entrypoints=web"
+      - "traefik.http.services.storefront-legal-compliance.loadbalancer.server.port=3000"
+    networks: [sprout]
+
+networks:
+  sprout:
+    name: sprout
+    external: true
